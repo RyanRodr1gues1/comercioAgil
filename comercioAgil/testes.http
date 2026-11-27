@@ -1,0 +1,20 @@
+### 1. Listar notificações não lidas do proprietário 1
+GET http://localhost:8080/api/notificacoes/proprietario/1/nao-lidas
+
+### 2. Criar uma nova notificação para o proprietário 1
+POST http://localhost:8080/api/notificacoes
+Content-Type: application/json
+
+{
+  "idProprietario": 1,
+  "idAlerta": 1,
+  "titulo": "Despesa fora do padrão",
+  "mensagem": "Conta de energia (R$ 1.250,00) excedeu 50% da média histórica.",
+  "canal": "WHATSAPP"
+}
+
+### 3. Marcar a notificação 1 como lida
+PATCH http://localhost:8080/api/notificacoes/1/lida
+
+### 4. Listar TODAS as notificações do proprietário 1
+GET http://localhost:8080/api/notificacoes/proprietario/1

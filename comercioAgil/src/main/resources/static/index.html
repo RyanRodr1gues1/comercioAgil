@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comércio Ágil — Painel de Testes de Notificações</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { margin: 0; background: #f3f5f9; color: #1f2937; padding: 24px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { margin: 0 0 6px; font-size: 24px; color: #111827; }
+        .sub { color: #6b7280; margin-bottom: 20px; font-size: 14px; }
+        .grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 20px; }
+        .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        h2 { margin-top: 0; font-size: 17px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; }
+        label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
+        input, textarea, select { width: 100%; padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
+        textarea { resize: vertical; min-height: 75px; }
+        button { cursor: pointer; border: none; border-radius: 8px; padding: 10px 14px; font-weight: 600; font-size: 14px; }
+        .btn-primary { background: #2563eb; color: #fff; width: 100%; margin-top: 14px; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-sm { padding: 6px 10px; font-size: 12px; background: #10b981; color: #fff; }
+        .btn-sm:hover { background: #059669; }
+        .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+        .tab { background: #e5e7eb; color: #374151; padding: 7px 12px; font-size: 13px; }
+        .tab.active { background: #111827; color: #fff; }
+        .item { border: 1px solid #e5e7eb; border-left: 4px solid #2563eb; border-radius: 8px; padding: 12px; margin-bottom: 10px; background: #fafafa; }
+        .item.lida { border-left-color: #9ca3af; opacity: 0.75; }
+        .item-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .badge { font-size: 11px; padding: 3px 8px; border-radius: 99px; font-weight: 700; background: #dbeafe; color: #1e40af; }
+        .badge.lida { background: #e5e7eb; color: #4b5563; }
+        .msg { font-size: 13px; margin: 6px 0 8px; color: #374151; }
+        .meta { font-size: 11px; color: #6b7280; display: flex; justify-content: space-between; align-items: center; }
+        .toast { margin-top: 10px; font-size: 13px; padding: 8px 10px; border-radius: 6px; display: none; }
+        .toast.ok { display: block; background: #dcfce7; color: #166534; }
+        .toast.err { display: block; background: #fee2e2; color: #991b1b; }
+        @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Comércio Ágil — Central de Notificações (Teste API)</h1>
+    <div class="sub">Spring Boot rodando em <strong>http://localhost:8080</strong> | Proprietário padrão: ID 1</div>
+
+    <div class="grid">
+        <div class="card">
+            <h2>Enviar Nova Notificação</h2>
+            <form id="formNotif">
+                <label>ID do Proprietário</label>
+                <input type="number" id="idProprietario" value="1" required>
+
+                <label>Título</label>
+                <input type="text" id="titulo" placeholder="Ex: Estoque Baixo - Camiseta M" required>
+
+                <label>Mensagem</label>
+                <textarea id="mensagem" placeholder="Ex: Restam apenas 2 unidades no estoque." required></textarea>
+
+                <label>Canal</label>
+                <select id="canal">
+                    <option value="SISTEMA">SISTEMA</option>
+                    <option value="EMAIL">EMAIL</option>
+                    <option value="WHATSAPP">WHATSAPP</option>
+                </select>
+
+                <button type="submit" class="btn-primary">Enviar Notificação (POST)</button>
+                <div id="toast" class="toast"></div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Notificações do Proprietário</h2>
+            <div class="tabs">
+                <button class="tab active" id="tabNaoLidas" onclick="mudarFiltro('nao-lidas')">Não Lidas</button>
+                <button class="tab" id="tabTodas" onclick="mudarFiltro('todas')">Todas</button>
+            </div>
+            <div id="lista">Carregando...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let filtroAtual = 'nao-lidas';
+
+    async function carregar() {
+        const id = document.getElementById('idProprietario').value || 1;
+        const url = filtroAtual === 'nao-lidas'
+            ? `/api/notificacoes/proprietario/${id}/nao-lidas`
+            : `/api/notificacoes/proprietario/${id}`;
+
+        const resp = await fetch(url);
+        const dados = await resp.json();
+        const lista = document.getElementById('lista');
+
+        if (!dados.length) {
+            lista.innerHTML = '<p style="color:#6b7280;font-size:14px;">Nenhuma notificação encontrada.</p>';
+            return;
+        }
+
+        lista.innerHTML = dados.map(n => `
+            <div class="item ${n.status === 'LIDA' ? 'lida' : ''}">
+                <div class="item-head">
+                    <strong>#${n.idNotificacao} — ${n.titulo}</strong>
+                    <span class="badge ${n.status === 'LIDA' ? 'lida' : ''}">${n.canal} • ${n.status}</span>
+                </div>
+                <div class="msg">${n.mensagem}</div>
+                <div class="meta">
+                    <span>Criada em: ${new Date(n.dataCriacao).toLocaleString('pt-BR')}</span>
+                    ${n.status !== 'LIDA'
+                        ? `<button class="btn-sm" onclick="marcarLida(${n.idNotificacao})">Marcar como lida</button>`
+                        : `<span>Lida em: ${n.dataLeitura ? new Date(n.dataLeitura).toLocaleString('pt-BR') : '-'}</span>`}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function mudarFiltro(filtro) {
+        filtroAtual = filtro;
+        document.getElementById('tabNaoLidas').classList.toggle('active', filtro === 'nao-lidas');
+        document.getElementById('tabTodas').classList.toggle('active', filtro === 'todas');
+        carregar();
+    }
+
+    async function marcarLida(id) {
+        await fetch(`/api/notificacoes/${id}/lida`, { method: 'PATCH' });
+        carregar();
+    }
+
+    document.getElementById('formNotif').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const toast = document.getElementById('toast');
+        const body = {
+            idProprietario: Number(document.getElementById('idProprietario').value),
+            idAlerta: 1,
+            titulo: document.getElementById('titulo').value,
+            mensagem: document.getElementById('mensagem').value,
+            canal: document.getElementById('canal').value
+        };
+
+        const resp = await fetch('/api/notificacoes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+
+        if (resp.ok) {
+            toast.className = 'toast ok';
+            toast.textContent = 'Notificação enviada com sucesso!';
+            document.getElementById('titulo').value = '';
+            document.getElementById('mensagem').value = '';
+            carregar();
+        } else {
+            const err = await resp.json().catch(() => ({}));
+            toast.className = 'toast err';
+            toast.textContent = 'Erro: ' + (err.erro || 'verifique os campos.');
+        }
+    });
+
+    carregar();
+</script>
+</body>
+</html>
