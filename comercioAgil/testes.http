@@ -1,20 +1,65 @@
 ### 1. Listar notificações não lidas do proprietário 1
 GET http://localhost:8080/api/notificacoes/proprietario/1/nao-lidas
 
-### 2. Criar uma nova notificação para o proprietário 1
-POST http://localhost:8080/api/notificacoes
+### 2. Cadastrar produto novo
+POST http://localhost:8080/api/produtos
 Content-Type: application/json
 
 {
-  "idProprietario": 1,
-  "idAlerta": 1,
-  "titulo": "Despesa fora do padrão",
-  "mensagem": "Conta de energia (R$ 1.250,00) excedeu 50% da média histórica.",
-  "canal": "WHATSAPP"
+  "nome": "Camiseta Básica Algodão",
+  "categoria": "Vestuário",
+  "quantidade": 10,
+  "estoqueMinimo": 5,
+  "tamanho": "M",
+  "descricao": "Camiseta 100% algodão",
+  "cor": "Preta",
+  "preco": 59.90
 }
 
-### 3. Marcar a notificação 1 como lida
-PATCH http://localhost:8080/api/notificacoes/1/lida
+### 3. Registrar entrada no estoque (soma 5 unidades -> vai para 15)
+POST http://localhost:8080/api/estoque/entrada?idProduto=1&idUsuario=1&quantidade=5&motivo=Compra%20de%20fornecedor
 
-### 4. Listar TODAS as notificações do proprietário 1
-GET http://localhost:8080/api/notificacoes/proprietario/1
+### 4. Listar histórico de movimentações do estoque
+GET http://localhost:8080/api/estoque
+
+### 5. Registrar uma Venda (baixa 11 unidades do estoque -> sobra 4 e dispara alerta automático!)
+POST http://localhost:8080/api/vendas
+Content-Type: application/json
+
+{
+  "nomeCliente": "Maria Oliveira",
+  "formaPagamento": "PIX",
+  "usuario": { "idUsuario": 1 },
+  "itens": [
+    {
+      "produto": { "id": 1 },
+      "quantidade": 11
+    }
+  ]
+}
+
+### 6. Listar todas as vendas
+GET http://localhost:8080/api/vendas
+
+### 7. Gerar Relatório Geral de Vendas
+GET http://localhost:8080/api/relatorios/vendas
+
+### 8. Criar um Envio para a Venda #1
+POST http://localhost:8080/api/envios
+Content-Type: application/json
+
+{
+  "venda": { "idVenda": 1 },
+  "destinatario": "Maria Oliveira",
+  "enderecoEntrega": "Rua das Flores, 120 - Setor Central",
+  "cidade": "Goiânia",
+  "cep": "74000-000",
+  "transportadora": "Correios",
+  "valorFrete": 18.50
+}
+
+### 9. Despachar Envio #1 com código de rastreio
+PATCH http://localhost:8080/api/envios/1/despachar?codigoRastreio=BR123456789GO
+
+### 10. Confirmar entrega do Envio #1
+PATCH http://localhost:8080/api/envios/1/entregar

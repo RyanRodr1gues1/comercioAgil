@@ -16,6 +16,33 @@ public class Usuario {
     @Column(nullable = false, length = 120)
     private String email;
 
+    @Column(length = 60)
+    private String login;
+
+    @Column(length = 100)
+    private String senha;
+
+    @Column(length = 30)
+    private String perfil = "OPERADOR";
+
+    public Usuario() {
+    }
+
+    public Usuario(String nomeCompleto, String email, String login, String senha, String perfil) {
+        this.nomeCompleto = nomeCompleto;
+        this.email = email;
+        this.login = login;
+        this.senha = senha;
+        this.perfil = perfil;
+    }
+
+    public boolean verificarSenha(String senhaDigitada) {
+        if (this.senha == null || senhaDigitada == null) {
+            return false;
+        }
+        return this.senha.equals(senhaDigitada);
+    }
+
     public Long getIdUsuario() {
         return idUsuario;
     }
@@ -38,5 +65,29 @@ public class Usuario {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getLogin() {
+        return login;
+    }
+
+    public void setLogin(String login) {
+        this.login = login;
+    }
+
+    public String getSenha() {
+        return senha;
+    }
+
+    public void setSenha(String senha) {
+        this.senha = senha;
+    }
+
+    public String getPerfil() {
+        return perfil;
+    }
+
+    public void setPerfil(String perfil) {
+        this.perfil = perfil;
     }
 }

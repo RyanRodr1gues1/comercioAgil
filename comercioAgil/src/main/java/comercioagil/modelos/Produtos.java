@@ -1,17 +1,39 @@
 package comercioagil.modelos;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "produtos")
 public class Produtos {
-   private String nome;
-   private String categoria;
-   private int quantidade = 0;
-   private String tamanho;
-   private String descricao;
-   private String cor;
-   private double preco = 0;
 
-   public Produtos(){};
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-   public Produtos(String nome, String categoria, int quantidade, String tamanho, String descricao, String cor, double preco) {
+    @Column(nullable = false, length = 120)
+    private String nome;
+
+    @Column(length = 60)
+    private String categoria;
+
+    private int quantidade = 0;
+    private int estoqueMinimo = 5;
+
+    @Column(length = 20)
+    private String tamanho;
+
+    @Column(length = 300)
+    private String descricao;
+
+    @Column(length = 30)
+    private String cor;
+
+    private double preco = 0;
+
+    public Produtos() {
+    }
+
+    public Produtos(String nome, String categoria, int quantidade, String tamanho, String descricao, String cor, double preco) {
         this.nome = nome;
         this.categoria = categoria;
         this.quantidade = quantidade;
@@ -19,7 +41,18 @@ public class Produtos {
         this.descricao = descricao;
         this.cor = cor;
         this.preco = preco;
+    }
 
+    public boolean isEstoqueBaixo() {
+        return this.quantidade <= this.estoqueMinimo;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getNome() {
@@ -44,6 +77,14 @@ public class Produtos {
 
     public void setQuantidade(int quantidade) {
         this.quantidade = quantidade;
+    }
+
+    public int getEstoqueMinimo() {
+        return estoqueMinimo;
+    }
+
+    public void setEstoqueMinimo(int estoqueMinimo) {
+        this.estoqueMinimo = estoqueMinimo;
     }
 
     public String getTamanho() {
@@ -77,5 +118,4 @@ public class Produtos {
     public void setPreco(double preco) {
         this.preco = preco;
     }
-
 }
