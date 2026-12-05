@@ -1,5 +1,6 @@
 package comercioagil.modelos;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
 @Entity
@@ -13,12 +14,16 @@ public class Usuario {
     @Column(nullable = false, length = 120)
     private String nomeCompleto;
 
+    @Column(length = 14)
+    private String cpf;
+
     @Column(nullable = false, length = 120)
     private String email;
 
     @Column(length = 60)
     private String login;
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @Column(length = 100)
     private String senha;
 
@@ -28,8 +33,9 @@ public class Usuario {
     public Usuario() {
     }
 
-    public Usuario(String nomeCompleto, String email, String login, String senha, String perfil) {
+    public Usuario(String nomeCompleto, String cpf, String email, String login, String senha, String perfil) {
         this.nomeCompleto = nomeCompleto;
+        this.cpf = cpf;
         this.email = email;
         this.login = login;
         this.senha = senha;
@@ -57,6 +63,14 @@ public class Usuario {
 
     public void setNomeCompleto(String nomeCompleto) {
         this.nomeCompleto = nomeCompleto;
+    }
+
+    public String getCpf() {
+        return cpf;
+    }
+
+    public void setCpf(String cpf) {
+        this.cpf = cpf;
     }
 
     public String getEmail() {

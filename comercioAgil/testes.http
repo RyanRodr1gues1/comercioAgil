@@ -1,7 +1,4 @@
-### 1. Listar notificações não lidas do proprietário 1
-GET http://localhost:8080/api/notificacoes/proprietario/1/nao-lidas
-
-### 2. Cadastrar produto novo
+### 1. Cadastrar produto válido (201 Created)
 POST http://localhost:8080/api/produtos
 Content-Type: application/json
 
@@ -16,50 +13,67 @@ Content-Type: application/json
   "preco": 59.90
 }
 
-### 3. Registrar entrada no estoque (soma 5 unidades -> vai para 15)
-POST http://localhost:8080/api/estoque/entrada?idProduto=1&idUsuario=1&quantidade=5&motivo=Compra%20de%20fornecedor
-
-### 4. Listar histórico de movimentações do estoque
-GET http://localhost:8080/api/estoque
-
-### 5. Registrar uma Venda (baixa 11 unidades do estoque -> sobra 4 e dispara alerta automático!)
-POST http://localhost:8080/api/vendas
+### 2. Rejeição: Produto duplicado (409 Conflict)
+POST http://localhost:8080/api/produtos
 Content-Type: application/json
 
 {
-  "nomeCliente": "Maria Oliveira",
-  "formaPagamento": "PIX",
-  "usuario": { "idUsuario": 1 },
-  "itens": [
-    {
-      "produto": { "id": 1 },
-      "quantidade": 11
-    }
-  ]
+  "nome": "Camiseta Básica Algodão",
+  "preco": 59.90,
+  "quantidade": 5
 }
 
-### 6. Listar todas as vendas
-GET http://localhost:8080/api/vendas
-
-### 7. Gerar Relatório Geral de Vendas
-GET http://localhost:8080/api/relatorios/vendas
-
-### 8. Criar um Envio para a Venda #1
-POST http://localhost:8080/api/envios
+### 3. Cadastrar usuário válido com CPF válido (201 Created)
+POST http://localhost:8080/api/usuarios
 Content-Type: application/json
 
 {
-  "venda": { "idVenda": 1 },
-  "destinatario": "Maria Oliveira",
-  "enderecoEntrega": "Rua das Flores, 120 - Setor Central",
-  "cidade": "Goiânia",
-  "cep": "74000-000",
-  "transportadora": "Correios",
-  "valorFrete": 18.50
+  "nomeCompleto": "Ryan Silva",
+  "cpf": "111.444.777-35",
+  "email": "ryan@comercioagil.com",
+  "login": "ryan",
+  "senha": "senhaUnica789",
+  "perfil": "OPERADOR"
 }
 
-### 9. Despachar Envio #1 com código de rastreio
-PATCH http://localhost:8080/api/envios/1/despachar?codigoRastreio=BR123456789GO
+### 4. Rejeição: CPF inválido (400 Bad Request)
+POST http://localhost:8080/api/usuarios
+Content-Type: application/json
 
-### 10. Confirmar entrega do Envio #1
-PATCH http://localhost:8080/api/envios/1/entregar
+{
+  "nomeCompleto": "Teste CPF Errado",
+  "cpf": "111.111.111-11",
+  "email": "teste@comercioagil.com",
+  "login": "teste1",
+  "senha": "outraSenha999"
+}
+
+### 5. Rejeição: Senha repetida já usada por outro usuário (409 Conflict)
+POST http://localhost:8080/api/usuarios
+Content-Type: application/json
+
+{
+  "nomeCompleto": "Outro Operador",
+  "cpf": "987.654.321-00",
+  "email": "outro@comercioagil.com",
+  "login": "outro",
+  "senha": "senhaUnica789"
+}
+
+### 6. Login válido (200 OK)
+POST http://localhost:8080/api/usuarios/login
+Content-Type: application/json
+
+{
+  "login": "ryan",
+  "senha": "senhaUnica789"
+}
+
+### 7. Login inválido (401 Unauthorized)
+POST http://localhost:8080/api/usuarios/login
+Content-Type: application/json
+
+{
+  "login": "ryan",
+  "senha": "errada"
+}

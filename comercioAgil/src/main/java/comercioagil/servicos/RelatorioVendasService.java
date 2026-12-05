@@ -1,5 +1,6 @@
 package comercioagil.servicos;
 
+import comercioagil.excecoes.RegraNegocioException;
 import comercioagil.modelos.ItemVenda;
 import comercioagil.modelos.RelatorioVendas;
 import comercioagil.modelos.Venda;
@@ -27,10 +28,10 @@ public class RelatorioVendasService {
 
     public RelatorioVendas gerarRelatorioPorPeriodo(LocalDate dataInicio, LocalDate dataFim) {
         if (dataInicio == null || dataFim == null) {
-            throw new IllegalArgumentException("As datas de início e fim são obrigatórias.");
+            throw new RegraNegocioException("As datas de início e fim são obrigatórias.");
         }
         if (dataFim.isBefore(dataInicio)) {
-            throw new IllegalArgumentException("A data final não pode ser anterior à data inicial.");
+            throw new RegraNegocioException("A data final não pode ser anterior à data inicial.");
         }
 
         List<Venda> todasVendas = vendaRepository.findAll();
@@ -42,7 +43,6 @@ public class RelatorioVendasService {
         double faturamento = 0.0;
         List<Venda> vendasFiltradas = new ArrayList<>();
 
-        // Listas paralelas simples para descobrir o produto mais vendido
         List<String> nomesProdutos = new ArrayList<>();
         List<Integer> quantidadesProdutos = new ArrayList<>();
 

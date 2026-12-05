@@ -6,8 +6,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.util.HashMap;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/relatorios/vendas")
@@ -31,12 +29,5 @@ public class RelatorioVendasController {
         LocalDate dataInicio = LocalDate.parse(inicio);
         LocalDate dataFim = LocalDate.parse(fim);
         return ResponseEntity.ok(relatorioVendasService.gerarRelatorioPorPeriodo(dataInicio, dataFim));
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String, String>> tratarErro(IllegalArgumentException ex) {
-        Map<String, String> erro = new HashMap<>();
-        erro.put("erro", ex.getMessage());
-        return ResponseEntity.badRequest().body(erro);
     }
 }

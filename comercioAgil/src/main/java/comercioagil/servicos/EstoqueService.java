@@ -1,5 +1,7 @@
 package comercioagil.servicos;
 
+import comercioagil.excecoes.RecursoNaoEncontradoException;
+import comercioagil.excecoes.RegraNegocioException;
 import comercioagil.modelos.Estoque;
 import comercioagil.modelos.Produtos;
 import comercioagil.modelos.Usuario;
@@ -33,7 +35,7 @@ public class EstoqueService {
     @Transactional
     public Estoque registrarEntrada(Long idProduto, Long idUsuario, int quantidade, String motivo) {
         if (quantidade <= 0) {
-            throw new IllegalArgumentException("A quantidade de entrada deve ser maior que zero.");
+            throw new RegraNegocioException("A quantidade de entrada deve ser maior que zero.");
         }
 
         Produtos produto = buscarProduto(idProduto);
@@ -61,12 +63,15 @@ public class EstoqueService {
     @Transactional
     public Estoque registrarSaida(Long idProduto, Long idUsuario, int quantidade, String motivo) {
         if (quantidade <= 0) {
-            throw new IllegalArgumentException("A quantidade de saída deve ser maior que zero.");
+            throw new RegraNegocioException("A quantidade de saída deve ser maior que zero.");
         }
 
         Produtos produto = buscarProduto(idProduto);
         if (quantidade > produto.getQuantidade()) {
-            throw new IllegalArgumentException("Estoque insuficiente para o produto: " + produto.getNome());
+            throw new RegraNegocioException(
+                    "Estoque insuficiente para o produto '" + produto.getNome()
+                    + "'. Disponível: " + produto.getQuantidade() + " un."
+            );
         }
 
         Usuario usuario = buscarUsuarioOpcional(idUsuario);
@@ -77,7 +82,6 @@ public class EstoqueService {
         produto.setQuantidade(saldoAtual);
         produtosRepository.save(produto);
 
-        // Dispara alerta automático se o saldo atingir o estoque mínimo
         produtosService.verificarEstoqueBaixo(produto);
 
         Estoque movimentacao = new Estoque(
@@ -98,13 +102,17 @@ public class EstoqueService {
     }
 
     public List<Estoque> listarPorProduto(Long idProduto) {
+        buscarProduto(idProduto);
         return estoqueRepository.findByProdutoIdOrderByDataMovimentacaoDesc(idProduto);
     }
 
     private Produtos buscarProduto(Long idProduto) {
+        if (idProduto == null) {
+            throw new RegraNegocioException("O ID do produto é obrigatório.");
+        }
         Optional<Produtos> opt = produtosRepository.findById(idProduto);
         if (!opt.isPresent()) {
-            throw new IllegalArgumentException("Produto não encontrado.");
+            throw new RecursoNaoEncontradoException("Produto não encontrado para o ID " + idProduto + ".");
         }
         return opt.get();
     }
@@ -114,9 +122,9 @@ public class EstoqueService {
             return null;
         }
         Optional<Usuario> opt = usuarioRepository.findById(idUsuario);
-        if (opt.isPresent()) {
-            return opt.get();
+        if (!opt.isPresent()) {
+            throw new RecursoNaoEncontradoException("Usuário não encontrado para o ID " + idUsuario + ".");
         }
-        return null;
+        return opt.get();
     }
 }

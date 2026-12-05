@@ -6,9 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/estoque")
@@ -47,12 +45,5 @@ public class EstoqueController {
     @GetMapping("/produto/{idProduto}")
     public ResponseEntity<List<Estoque>> listarPorProduto(@PathVariable Long idProduto) {
         return ResponseEntity.ok(estoqueService.listarPorProduto(idProduto));
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String, String>> tratarErro(IllegalArgumentException ex) {
-        Map<String, String> erro = new HashMap<>();
-        erro.put("erro", ex.getMessage());
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erro);
     }
 }

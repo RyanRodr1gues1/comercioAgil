@@ -20,6 +20,9 @@ public class Venda {
     @Column(length = 120)
     private String nomeCliente;
 
+    @Column(length = 14)
+    private String cpfCliente;
+
     @Column(nullable = false)
     private LocalDateTime dataVenda = LocalDateTime.now();
 
@@ -74,6 +77,14 @@ public class Venda {
 
     public void setNomeCliente(String nomeCliente) {
         this.nomeCliente = nomeCliente;
+    }
+
+    public String getCpfCliente() {
+        return cpfCliente;
+    }
+
+    public void setCpfCliente(String cpfCliente) {
+        this.cpfCliente = cpfCliente;
     }
 
     public LocalDateTime getDataVenda() {

@@ -1,9 +1,14 @@
 package comercioagil.servicos;
 
+import comercioagil.excecoes.DadosDuplicadosException;
+import comercioagil.excecoes.RecursoNaoEncontradoException;
+import comercioagil.excecoes.RegraNegocioException;
 import comercioagil.modelos.Alerta;
+import comercioagil.modelos.Estoque;
 import comercioagil.modelos.Produtos;
 import comercioagil.modelos.Usuario;
 import comercioagil.repositorio.AlertaRepository;
+import comercioagil.repositorio.EstoqueRepository;
 import comercioagil.repositorio.ProdutosRepository;
 import comercioagil.repositorio.UsuarioRepository;
 import org.springframework.stereotype.Service;
@@ -17,15 +22,18 @@ import java.util.Optional;
 public class ProdutosService {
 
     private final ProdutosRepository produtosRepository;
+    private final EstoqueRepository estoqueRepository;
     private final AlertaRepository alertaRepository;
     private final UsuarioRepository usuarioRepository;
     private final NotificacaoService notificacaoService;
 
     public ProdutosService(ProdutosRepository produtosRepository,
+                           EstoqueRepository estoqueRepository,
                            AlertaRepository alertaRepository,
                            UsuarioRepository usuarioRepository,
                            NotificacaoService notificacaoService) {
         this.produtosRepository = produtosRepository;
+        this.estoqueRepository = estoqueRepository;
         this.alertaRepository = alertaRepository;
         this.usuarioRepository = usuarioRepository;
         this.notificacaoService = notificacaoService;
@@ -33,16 +41,14 @@ public class ProdutosService {
 
     @Transactional
     public Produtos salvar(Produtos produto) {
-        if (produto.getNome() == null || produto.getNome().trim().isEmpty()) {
-            throw new IllegalArgumentException("O nome do produto é obrigatório.");
-        }
-        if (produto.getPreco() < 0) {
-            throw new IllegalArgumentException("O preço não pode ser negativo.");
-        }
-        if (produto.getQuantidade() < 0) {
-            throw new IllegalArgumentException("A quantidade não pode ser negativa.");
+        validarCamposProduto(produto);
+
+        String nomeLimpo = produto.getNome().trim();
+        if (produtosRepository.findByNomeIgnoreCase(nomeLimpo) != null) {
+            throw new DadosDuplicadosException("Já existe um produto cadastrado com o nome '" + nomeLimpo + "'.");
         }
 
+        produto.setNome(nomeLimpo);
         Produtos salvo = produtosRepository.save(produto);
         verificarEstoqueBaixo(salvo);
         return salvo;
@@ -53,15 +59,21 @@ public class ProdutosService {
     }
 
     public Produtos buscarPorId(Long id) {
+        if (id == null) {
+            throw new RegraNegocioException("O ID do produto é obrigatório.");
+        }
         Optional<Produtos> optional = produtosRepository.findById(id);
         if (!optional.isPresent()) {
-            throw new IllegalArgumentException("Produto não encontrado.");
+            throw new RecursoNaoEncontradoException("Produto não encontrado para o ID " + id + ".");
         }
         return optional.get();
     }
 
     public List<Produtos> buscarPorNome(String nome) {
-        return produtosRepository.findByNomeContainingIgnoreCase(nome);
+        if (nome == null || nome.trim().isEmpty()) {
+            throw new RegraNegocioException("Informe um termo para pesquisar o produto.");
+        }
+        return produtosRepository.findByNomeContainingIgnoreCase(nome.trim());
     }
 
     public List<Produtos> listarComEstoqueBaixo() {
@@ -80,7 +92,15 @@ public class ProdutosService {
     @Transactional
     public Produtos atualizar(Long id, Produtos dadosAtualizados) {
         Produtos existente = buscarPorId(id);
-        existente.setNome(dadosAtualizados.getNome());
+        validarCamposProduto(dadosAtualizados);
+
+        String nomeLimpo = dadosAtualizados.getNome().trim();
+        Produtos outroProduto = produtosRepository.findByNomeIgnoreCase(nomeLimpo);
+        if (outroProduto != null && !outroProduto.getId().equals(id)) {
+            throw new DadosDuplicadosException("Já existe outro produto cadastrado com o nome '" + nomeLimpo + "'.");
+        }
+
+        existente.setNome(nomeLimpo);
         existente.setCategoria(dadosAtualizados.getCategoria());
         existente.setQuantidade(dadosAtualizados.getQuantidade());
         existente.setEstoqueMinimo(dadosAtualizados.getEstoqueMinimo());
@@ -97,7 +117,31 @@ public class ProdutosService {
     @Transactional
     public void deletar(Long id) {
         Produtos produto = buscarPorId(id);
+
+        List<Estoque> historico = estoqueRepository.findByProdutoIdOrderByDataMovimentacaoDesc(id);
+        if (historico != null && !historico.isEmpty()) {
+            throw new RegraNegocioException("Não é possível excluir um produto que já possui movimentações de estoque ou vendas.");
+        }
+
         produtosRepository.delete(produto);
+    }
+
+    private void validarCamposProduto(Produtos produto) {
+        if (produto == null) {
+            throw new RegraNegocioException("Os dados do produto são obrigatórios.");
+        }
+        if (produto.getNome() == null || produto.getNome().trim().length() < 2) {
+            throw new RegraNegocioException("O nome do produto é obrigatório e deve ter pelo menos 2 caracteres.");
+        }
+        if (produto.getPreco() <= 0) {
+            throw new RegraNegocioException("O preço de venda deve ser maior que zero.");
+        }
+        if (produto.getQuantidade() < 0) {
+            throw new RegraNegocioException("A quantidade em estoque não pode ser negativa.");
+        }
+        if (produto.getEstoqueMinimo() < 0) {
+            throw new RegraNegocioException("O estoque mínimo não pode ser negativo.");
+        }
     }
 
     public void verificarEstoqueBaixo(Produtos produto) {

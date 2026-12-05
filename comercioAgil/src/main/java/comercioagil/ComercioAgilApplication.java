@@ -25,7 +25,11 @@ public class ComercioAgilApplication {
             if (usuarioRepository.count() == 0) {
                 Usuario proprietario = new Usuario();
                 proprietario.setNomeCompleto("Proprietário Comércio Ágil");
+                proprietario.setCpf("529.982.247-25");
                 proprietario.setEmail("proprietario@comercioagil.com");
+                proprietario.setLogin("admin");
+                proprietario.setSenha("admin123");
+                proprietario.setPerfil("PROPRIETARIO");
                 proprietario = usuarioRepository.save(proprietario);
 
                 Alerta alerta = new Alerta();
@@ -37,6 +41,7 @@ public class ComercioAgilApplication {
 
                 System.out.println("======================================================");
                 System.out.println(" API PRONTA! Abra no navegador: http://localhost:8080 ");
+                System.out.println(" Login inicial: admin | Senha inicial: admin123       ");
                 System.out.println(" Console H2: http://localhost:8080/h2-console         ");
                 System.out.println("======================================================");
             }

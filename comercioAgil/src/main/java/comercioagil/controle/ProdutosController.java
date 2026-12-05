@@ -6,9 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/produtos")
@@ -56,12 +54,5 @@ public class ProdutosController {
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         produtosService.deletar(id);
         return ResponseEntity.noContent().build();
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String, String>> tratarErro(IllegalArgumentException ex) {
-        Map<String, String> erro = new HashMap<>();
-        erro.put("erro", ex.getMessage());
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erro);
     }
 }

@@ -9,7 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/notificacoes")
@@ -45,11 +44,5 @@ public class NotificacaoController {
     public ResponseEntity<Void> marcarComoLida(@PathVariable Long id) {
         notificacaoService.marcarComoLida(id);
         return ResponseEntity.noContent().build();
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String, String>> tratarErro(IllegalArgumentException ex) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(Map.of("erro", ex.getMessage()));
     }
 }

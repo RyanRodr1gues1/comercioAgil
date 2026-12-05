@@ -6,7 +6,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -51,14 +50,10 @@ public class UsuarioController {
     @PostMapping("/login")
     public ResponseEntity<Usuario> login(@RequestBody Map<String, String> dadosLogin) {
         String login = dadosLogin.get("login");
+        if (login == null || login.trim().isEmpty()) {
+            login = dadosLogin.get("email");
+        }
         String senha = dadosLogin.get("senha");
         return ResponseEntity.ok(usuarioService.autenticar(login, senha));
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String, String>> tratarErro(IllegalArgumentException ex) {
-        Map<String, String> erro = new HashMap<>();
-        erro.put("erro", ex.getMessage());
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erro);
     }
 }
